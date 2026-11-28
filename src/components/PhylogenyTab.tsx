@@ -142,6 +142,9 @@ function Cladogram({
               style={{ cursor: 'pointer' }}
               onClick={() => onSelectSpecies(selected ? null : sp.id)}
             >
+              <title>
+                {sp.name} — {alive ? `${sp.population} vivants` : 'éteinte'}
+              </title>
               <circle
                 cx={x}
                 cy={y}
@@ -150,7 +153,7 @@ function Cladogram({
                 stroke={selected ? '#facc15' : '#0b1216'}
                 strokeWidth={selected ? 2 : 1}
               />
-              {node.children.length === 0 && (
+              {node.children.length === 0 ? (
                 <text
                   x={x + 7}
                   y={y + 3}
@@ -159,6 +162,16 @@ function Cladogram({
                   fill={selected ? '#fef08a' : alive ? '#e2e8f0' : '#64748b'}
                 >
                   {sp.name} {alive ? `(${sp.population})` : '†'}
+                </text>
+              ) : (
+                <text
+                  x={x + 6}
+                  y={y - 5}
+                  fontSize="8.2"
+                  fontStyle="italic"
+                  fill={selected ? '#fef08a' : alive ? '#94a3b8' : '#64748b'}
+                >
+                  {sp.name.split(' ')[0]} {alive ? `(${sp.population})` : ''}
                 </text>
               )}
             </g>
@@ -210,7 +223,16 @@ export function PhylogenyTab({
             </button>
           )}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            maxHeight: 180,
+            overflowY: 'auto',
+            paddingRight: 6,
+          }}
+        >
           {living.map((sp) => {
             const selected = sp.id === highlightedSpeciesId;
             return (
@@ -247,7 +269,16 @@ export function PhylogenyTab({
 
       <div className="card">
         <div className="card-title">Journal écologique</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, maxHeight: 175, overflowY: 'auto' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 7,
+            maxHeight: 175,
+            overflowY: 'auto',
+            paddingRight: 6,
+          }}
+        >
           {snapshot.events.slice(0, 20).map((ev) => (
             <div
               key={ev.id}

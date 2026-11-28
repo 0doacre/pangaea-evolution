@@ -158,7 +158,7 @@ export function EnvironmentTab({
           </button>
           <button type="button" className="btn" onClick={() => onCatastrophe('ice-age')}>
             <Snowflake size={14} color="#38bdf8" />
-            <span>Ère glaciaire</span>
+            <span>Glaciation</span>
           </button>
           <button type="button" className="btn" onClick={() => onCatastrophe('radiation')}>
             <Radiation size={14} color="#c084fc" />
@@ -166,7 +166,7 @@ export function EnvironmentTab({
           </button>
           <button type="button" className="btn" onClick={() => onCatastrophe('bloom')}>
             <Flower2 size={14} color="#4ade80" />
-            <span>Printemps</span>
+            <span>Floraison</span>
           </button>
         </div>
       </div>

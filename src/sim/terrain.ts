@@ -68,18 +68,22 @@ export class TerrainGrid {
         const n1 = fbm2D(nx * 4.2, ny * 2.8, seed + 11, 4);
         const n2 = fbm2D(nx * 6.5, ny * 4.5, seed + 101, 3);
         const n3 = fbm2D(nx * 3.1, ny * 2.3, seed + 211, 3);
+        const warpX = (fbm2D(nx * 3.4, ny * 3.4, seed + 307, 3) - 0.5) * 0.14;
+        const warpY = (fbm2D(nx * 3.4, ny * 3.4, seed + 409, 3) - 0.5) * 0.14;
+        const wx = nx + warpX;
+        const wy = ny + warpY;
 
         let elev = 0.52;
         let moist = 0.5;
         let bTemp = 0.52;
 
         if (preset === 'pangaea') {
-          const dx = (nx - 0.5) * 1.95;
-          const dy = (ny - 0.5) * 1.95;
+          const dx = (wx - 0.5) * 1.95;
+          const dy = (wy - 0.5) * 1.95;
           const distEdge = Math.sqrt(dx * dx + dy * dy);
           const edgeDrop = clamp((distEdge - 0.72) * 1.4, 0, 0.85);
           // Rivière sinueuse traversant le centre
-          const riverY = 0.52 + Math.sin(nx * 7.2 + 0.6) * 0.14;
+          const riverY = 0.52 + Math.sin(nx * 7.2 + 0.6) * 0.14 + (n2 - 0.5) * 0.05;
           const riverDist = Math.abs(ny - riverY);
           const riverCut = riverDist < 0.045 && nx > 0.12 && nx < 0.88 ? (0.045 - riverDist) * 7.5 : 0;
 
@@ -93,17 +97,17 @@ export class TerrainGrid {
           moist = clamp(0.36 + n2 * 0.48 + (riverDist < 0.14 ? 0.22 : 0) - Math.max(0, bTemp - 0.65) * 0.4, 0.05, 0.98);
         } else if (preset === 'archipelago') {
           const islands = [
-            { x: 0.26, y: 0.28, r: 0.21, temp: 0.48, moist: 0.62 }, // NO tempérée
-            { x: 0.74, y: 0.27, r: 0.2, temp: 0.19, moist: 0.45 }, // NE froide
-            { x: 0.28, y: 0.74, r: 0.21, temp: 0.64, moist: 0.72 }, // SO forêt tropicale
-            { x: 0.75, y: 0.73, r: 0.21, temp: 0.78, moist: 0.26 }, // SE aride
+            { x: 0.25, y: 0.29, r: 0.23, temp: 0.48, moist: 0.62 }, // NO tempérée
+            { x: 0.74, y: 0.27, r: 0.22, temp: 0.19, moist: 0.45 }, // NE froide
+            { x: 0.28, y: 0.73, r: 0.23, temp: 0.64, moist: 0.72 }, // SO forêt tropicale
+            { x: 0.75, y: 0.72, r: 0.22, temp: 0.78, moist: 0.26 }, // SE aride
           ];
           let bestShape = 0;
           let islandTemp = 0.5;
           let islandMoist = 0.5;
           for (const isl of islands) {
-            const dx = (nx - isl.x) * 1.45;
-            const dy = ny - isl.y;
+            const dx = (wx - isl.x) * 1.42;
+            const dy = wy - isl.y;
             const d = Math.sqrt(dx * dx + dy * dy);
             const s = clamp(1 - d / isl.r, 0, 1);
             if (s > bestShape) {
@@ -113,11 +117,11 @@ export class TerrainGrid {
             }
           }
           // Petit îlot central servant de pont évolutif
-          const midD = Math.hypot((nx - 0.5) * 1.45, ny - 0.5);
-          const midS = clamp(1 - midD / 0.11, 0, 1) * 0.72;
+          const midD = Math.hypot((wx - 0.5) * 1.45, wy - 0.5);
+          const midS = clamp(1 - midD / 0.12, 0, 1) * 0.76;
           const shape = Math.max(bestShape, midS);
 
-          elev = clamp(0.12 + shape * 0.64 + (n1 - 0.45) * 0.32, 0.04, 0.95);
+          elev = clamp(0.11 + shape * 0.66 + (n1 - 0.46) * 0.36 + (n2 - 0.5) * 0.14, 0.04, 0.95);
           bTemp = clamp(islandTemp + (n3 - 0.5) * 0.16, 0.06, 0.94);
           moist = clamp(islandMoist + (n2 - 0.5) * 0.25, 0.1, 0.95);
         } else if (preset === 'arms-race') {

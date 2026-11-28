@@ -483,26 +483,26 @@ export class EvolutionWorld {
       }
 
       const fert = this.terrain.fertility[idx];
-      const growthRate = (3.4 + fert * 4.2) * globalGrowth;
+      const growthRate = (4.8 + fert * 5.6) * globalGrowth;
       p.energy = Math.min(p.maxEnergy, p.energy + growthRate * dt);
       p.seedCooldown -= dt;
 
       if (
         p.seedCooldown <= 0 &&
-        p.energy > p.maxEnergy * 0.82 &&
+        p.energy > p.maxEnergy * 0.74 &&
         this.plants.length + newPlants.length < MAX_PLANTS &&
-        this.rng.chance(0.24 * clamp(globalGrowth, 0.15, 1.5))
+        this.rng.chance(0.32 * clamp(globalGrowth, 0.2, 1.6))
       ) {
-        p.seedCooldown = this.rng.range(11, 24);
+        p.seedCooldown = this.rng.range(7, 16);
         const angle = this.rng.range(0, Math.PI * 2);
-        const dist = this.rng.range(26, 95);
+        const dist = this.rng.range(24, 105);
         const sx = clamp(p.x + Math.cos(angle) * dist, 35, WORLD_WIDTH - 35);
         const sy = clamp(p.y + Math.sin(angle) * dist, 35, WORLD_HEIGHT - 35);
         const sIdx = this.terrain.getCellIndex(sx, sy);
         const sb = this.terrain.biome[sIdx];
         if (sb !== BIOME_INDEX.water && sb !== BIOME_INDEX.mountain && this.terrain.toxin[sIdx] < 0.3) {
           const child = this.makePlant(sx, sy, BIOME_ORDER[sb]);
-          child.energy = child.maxEnergy * 0.45;
+          child.energy = child.maxEnergy * 0.55;
           newPlants.push(child);
         }
       }
@@ -512,8 +512,8 @@ export class EvolutionWorld {
       this.plants.push(np);
     }
 
-    // Germination spontanée douce si la flore chute trop bas
-    if (this.plants.length < 150 && this.tick % 6 === 0) {
+    // Germination spontanée douce si la flore chute
+    if (this.plants.length < 240 && this.tick % 2 === 0) {
       const x = this.rng.range(50, WORLD_WIDTH - 50);
       const y = this.rng.range(50, WORLD_HEIGHT - 50);
       const idx = this.terrain.getCellIndex(x, y);

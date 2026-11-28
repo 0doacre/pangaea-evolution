@@ -404,9 +404,12 @@ export function InspectorTab({
 
       <div className="card">
         <div className="card-title">
-          <span>Cerveau neuronal en direct</span>
-          <span className="tabular" style={{ color: '#cbd5e1', fontWeight: 500 }}>
-            {creature.brain.hiddenCount} cachés • {creature.brain.connections.length} synapses
+          <span style={{ whiteSpace: 'nowrap' }}>Cerveau neuronal</span>
+          <span
+            className="tabular"
+            style={{ color: '#cbd5e1', fontWeight: 500, fontSize: 11, whiteSpace: 'nowrap' }}
+          >
+            {creature.brain.hiddenCount} cachés • {creature.brain.connections.length} syn.
           </span>
         </div>
         <BrainVisualizer creature={creature} />

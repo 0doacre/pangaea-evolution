@@ -72,8 +72,6 @@ export function ToolDock({
         })}
       </div>
 
-      <div className="dock-divider" />
-
       <div className="dock-section" role="group" aria-label="Calques d'observation">
         <select
           className="select-input"
@@ -98,8 +96,6 @@ export function ToolDock({
           <span>Vision</span>
         </button>
       </div>
-
-      <div className="dock-divider" />
 
       <div className="dock-section" role="group" aria-label="Catastrophes">
         <button

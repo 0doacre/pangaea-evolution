@@ -466,6 +466,14 @@ export class TerrariumRenderer {
       world.iceAgeShift * 0.85 -
       world.config.temperatureOffset * 0.5;
 
+    const sampleElev = (c: number, r: number): number =>
+      tGrid.elevation[
+        clamp(r, 0, GRID_ROWS - 1) * GRID_COLS + clamp(c, 0, GRID_COLS - 1)
+      ];
+    const cellSlope = (c: number, r: number): number =>
+      (sampleElev(c - 1, r) - sampleElev(c + 1, r)) * 11 +
+      (sampleElev(c, r - 1) - sampleElev(c, r + 1)) * 11;
+
     for (let py = 0; py < TERRAIN_H; py++) {
       const gy = (py / (TERRAIN_H - 1)) * (GRID_ROWS - 1);
       const y0 = Math.floor(gy);
@@ -499,13 +507,15 @@ export class TerrariumRenderer {
           ty,
         );
 
-        // Ombrage topographique (gradient NE -> SO)
-        const elevR = tGrid.elevation[y0 * GRID_COLS + Math.min(GRID_COLS - 1, x0 + 1)];
-        const elevD = tGrid.elevation[Math.min(GRID_ROWS - 1, y0 + 1) * GRID_COLS + x0];
-        const slope = (elev - elevR) * 28 + (elev - elevD) * 28;
-        const shade = clamp(1 + slope * 0.35, 0.72, 1.24);
+        // Ombrage topographique lissé (sans effet de grille)
+        const slope = lerp(
+          lerp(cellSlope(x0, y0), cellSlope(x1, y0), tx),
+          lerp(cellSlope(x0, y1), cellSlope(x1, y1), tx),
+          ty,
+        );
+        const shade = clamp(1 + slope * 0.28, 0.76, 1.2);
 
-        // Micro-grain organique déterministe
+        // Micro-grain organique déterministe léger
         const grain = (((px * 73856093) ^ (py * 19349663)) & 15) / 15 - 0.5;
 
         let r = 0;

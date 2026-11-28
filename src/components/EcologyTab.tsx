@@ -4,6 +4,7 @@ interface SeriesDef {
   label: string;
   color: string;
   dashed?: boolean;
+  decimals?: number;
   accessor: (pt: HistoryPoint) => number;
 }
 
@@ -13,12 +14,14 @@ function MultiLineChart({
   series,
   unit = '',
   fixedMax,
+  integerAxis = true,
 }: {
   title: string;
   history: HistoryPoint[];
   series: SeriesDef[];
   unit?: string;
   fixedMax?: number;
+  integerAxis?: boolean;
 }) {
   const w = 330;
   const h = 132;
@@ -38,6 +41,7 @@ function MultiLineChart({
       }
     }
     maxVal = Math.ceil(maxVal * 1.12);
+    if (integerAxis && maxVal % 2 !== 0) maxVal += 1;
   }
 
   const minTime = history[0]?.time ?? 0;
@@ -58,7 +62,9 @@ function MultiLineChart({
           <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h}>
             {[0, 0.5, 1].map((frac) => {
               const y = padT + plotH * (1 - frac);
-              const val = Math.round(maxVal * frac * 10) / 10;
+              const val = integerAxis
+                ? Math.round(maxVal * frac)
+                : Math.round(maxVal * frac * 10) / 10;
               return (
                 <g key={frac}>
                   <line
@@ -105,6 +111,9 @@ function MultiLineChart({
             {series.map((s) => {
               const latest = history[history.length - 1];
               const val = latest ? s.accessor(latest) : 0;
+              const dec = s.decimals ?? 0;
+              const formatted =
+                fixedMax === 1 ? `${Math.round(val * 100)}%` : val.toFixed(dec);
               return (
                 <span
                   key={s.label}
@@ -112,7 +121,7 @@ function MultiLineChart({
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#cbd5e1' }}
                 >
                   <span className="color-dot" style={{ background: s.color }} />
-                  {s.label} ({fixedMax === 1 ? `${Math.round(val * 100)}%` : val.toFixed(val >= 10 ? 0 : 1)})
+                  {s.label} ({formatted})
                 </span>
               );
             })}
@@ -142,6 +151,7 @@ export function EcologyTab({ snapshot }: { snapshot: WorldSnapshot }) {
         title="Dérive évolutive moyenne des traits"
         history={snapshot.history}
         fixedMax={1}
+        integerAxis={false}
         series={[
           { label: 'Taille', color: '#38bdf8', accessor: (p) => (p.avgSize - 0.45) / 1.65 },
           { label: 'Vitesse', color: '#4ade80', accessor: (p) => (p.avgSpeed - 0.25) / 1.25 },
@@ -156,8 +166,8 @@ export function EcologyTab({ snapshot }: { snapshot: WorldSnapshot }) {
         title="Espèces vivantes & complexité neuronale"
         history={snapshot.history}
         series={[
-          { label: 'Espèces vivantes', color: '#fbbf24', accessor: (p) => p.speciesAlive },
-          { label: 'Synapses moy.', color: '#c084fc', accessor: (p) => p.avgBrainEdges },
+          { label: 'Espèces vivantes', color: '#fbbf24', decimals: 0, accessor: (p) => p.speciesAlive },
+          { label: 'Synapses moy.', color: '#c084fc', decimals: 1, accessor: (p) => p.avgBrainEdges },
         ]}
       />
     </>
