@@ -1,0 +1,15 @@
+# Secrets et fichiers locaux
+.env
+.env.*
+*.key
+local/
+.claude/settings.local.json
+
+# Système
+Thumbs.db
+.DS_Store
+
+# Node / Build
+node_modules/
+dist/
+.vite/
